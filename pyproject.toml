@@ -47,8 +47,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/your-org/ethstream"
-Issues = "https://github.com/your-org/ethstream/issues"
+Homepage = "https://github.com/lameloball2813-ui/idk"
+Issues = "https://github.com/lameloball2813-ui/idk/issues"
 
 [project.scripts]
 # Installs two console commands after `pip install .`
