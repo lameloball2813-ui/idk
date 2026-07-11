@@ -51,9 +51,13 @@ Homepage = "https://github.com/lameloball2813-ui/idk"
 Issues = "https://github.com/lameloball2813-ui/idk/issues"
 
 [project.scripts]
-# Installs two console commands after `pip install .`
+# Installs console commands after `pip install .`
 ethstream-server = "pc_server.server:main"
 ethstream-client = "mac_client.client:main"
+
+[project.gui-scripts]
+# GUI entry point (no console window on Windows)
+ethstream-server-gui = "pc_server.gui:main"
 
 [tool.setuptools]
 packages = ["common", "pc_server", "mac_client", "bench"]

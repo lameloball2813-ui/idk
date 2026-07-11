@@ -12,6 +12,13 @@ bin/ffmpeg
 bin/ffmpeg.exe
 pc_server/ViGEmClient.dll
 
+# PyInstaller / Inno Setup build artifacts
+build/
+dist/
+Output/
+.buildenv/
+*.spec.bak
+
 # OS junk
 .DS_Store
 Thumbs.db

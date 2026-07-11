@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 import threading
 from typing import Optional
 
@@ -21,18 +22,31 @@ class NVEncError(RuntimeError):
 
 
 def find_ffmpeg() -> str:
-    """Find ffmpeg on PATH (or in the repo's `bin/` dir)."""
+    """Find ffmpeg on PATH, in a PyInstaller bundle, or in the repo's `bin/` dir."""
     candidates = [
         os.environ.get("FFMPEG_BIN"),
         shutil.which("ffmpeg"),
-        os.path.join(os.path.dirname(__file__), "..", "bin", "ffmpeg.exe"),
     ]
+    # When frozen by PyInstaller, bundled data lives under sys._MEIPASS.
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidates.append(os.path.join(meipass, "bin", "ffmpeg.exe"))
+        candidates.append(os.path.join(meipass, "ffmpeg.exe"))
+    # Next to the running executable (installed app layout: app.exe + bin/ffmpeg.exe)
+    exe_dir = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else None
+    if exe_dir:
+        candidates.append(os.path.join(exe_dir, "bin", "ffmpeg.exe"))
+        candidates.append(os.path.join(exe_dir, "ffmpeg.exe"))
+    # Source-tree fallback: <repo>/bin/ffmpeg.exe
+    candidates.append(os.path.join(os.path.dirname(__file__), "..", "bin", "ffmpeg.exe"))
+
     for c in candidates:
         if c and os.path.exists(c):
             return c
     raise NVEncError(
         "ffmpeg not found. Install a build with NVENC support "
-        "(https://github.com/BtbN/FFmpeg-Builds)."
+        "(https://github.com/BtbN/FFmpeg-Builds), or place ffmpeg.exe in the "
+        "app's bin/ folder."
     )
 
 
