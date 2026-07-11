@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+*.log
+
+# ffmpeg binaries users may drop in
+bin/ffmpeg
+bin/ffmpeg.exe
+pc_server/ViGEmClient.dll
+
+# OS junk
+.DS_Store
+Thumbs.db

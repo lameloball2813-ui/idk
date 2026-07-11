@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ethstream"
+version = "0.1.0"
+description = "Low-latency remote desktop for gaming: stream a Windows PC (NVENC) to a Mac over Ethernet"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "EthStream contributors" }]
+keywords = ["remote-desktop", "game-streaming", "nvenc", "videotoolbox", "low-latency"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: GPU",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Video :: Capture",
+    "Topic :: Games/Entertainment",
+]
+# The core (protocol + transport) has no third-party runtime dependencies.
+dependencies = []
+
+[project.optional-dependencies]
+# Windows PC server extras (screen-capture fallback path).
+server = [
+    "mss>=9.0.1",
+    "pillow>=10.0.0",
+]
+# Mac client extras (display + optional audio).
+client = [
+    "pygame-ce>=2.4.0",
+    "numpy>=1.24",
+]
+# Everything needed to run the test suite / CI.
+dev = [
+    "pytest>=7.4",
+    "numpy>=1.24",
+    "ruff",
+]
+
+[project.urls]
+Homepage = "https://github.com/your-org/ethstream"
+Issues = "https://github.com/your-org/ethstream/issues"
+
+[project.scripts]
+# Installs two console commands after `pip install .`
+ethstream-server = "pc_server.server:main"
+ethstream-client = "mac_client.client:main"
+
+[tool.setuptools]
+packages = ["common", "pc_server", "mac_client", "bench"]
+
+[tool.setuptools.package-data]
+"*" = ["requirements.txt"]
+
+# ---------------------------------------------------------------------------
+# Tooling config
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# Keep the default rule set but ignore a few that clash with the ctypes-heavy
+# COM code and the deliberate cross-platform import guards.
+ignore = [
+    "E402",  # module-level import not at top (sys.path shims in entrypoints)
+    "E741",  # ambiguous variable name (l/O used in struct/vtable code)
+]

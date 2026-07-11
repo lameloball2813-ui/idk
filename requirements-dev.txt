@@ -1,0 +1,4 @@
+# Development / CI dependencies for EthStream.
+# Runtime deps live in pc_server/requirements.txt and mac_client/requirements.txt.
+
+pytest>=7.4

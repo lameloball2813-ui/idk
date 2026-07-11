@@ -1,0 +1,9 @@
+# EthStream Mac client requirements
+#
+# Install with:  pip install -r requirements.txt
+#
+# Plus `brew install ffmpeg` (provides ffmpeg with VideoToolbox hardware decode).
+
+pygame-ce>=2.4.0          # fast, fork-compatible with pygame; an SDL2 binding
+numpy>=1.24               # enables the vectorized fast-blit display path
+# pyaudio>=0.2.13            # only needed for audio playback (gracefully omitted)

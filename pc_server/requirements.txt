@@ -1,0 +1,14 @@
+# EthStream Windows PC server requirements
+#
+# Install with:  pip install -r requirements.txt
+#
+# You also need a Windows build of ffmpeg with NVENC support on PATH.
+# Recommended: https://github.com/BtbN/FFmpeg-Builds (release full build)
+
+# Optional efficient screen capture (Cross-platform "screenshot grab")
+# Used only for the GDI fallback path while developing/testing.
+mss>=9.0.1
+pillow>=10.0.0
+
+# Needed only if you also wire in ViGEmBus-based gamepad injection:
+# pyvgamepad>=1.0.2

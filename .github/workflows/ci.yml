@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / py${{ matrix.python }} (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Apple Silicon macOS runners (arm64)
+          - os: macos-14
+            arch: arm64
+            python: "3.11"
+          - os: macos-15
+            arch: arm64
+            python: "3.12"
+          # Intel macOS runner (x86_64)
+          - os: macos-13
+            arch: x86_64
+            python: "3.11"
+          # Windows (server side)
+          - os: windows-latest
+            arch: x86_64
+            python: "3.11"
+          # Linux (protocol/transport are platform-agnostic)
+          - os: ubuntu-latest
+            arch: x86_64
+            python: "3.11"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Show architecture
+        run: python -c "import platform; print('machine:', platform.machine())"
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      # numpy is needed to exercise the fast-blit color-conversion test path.
+      - name: Install numpy (renderer fast-path tests)
+        run: pip install numpy
+
+      - name: Install ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+
+      - name: Compile all modules
+        run: |
+          python -m compileall -q common pc_server mac_client tests
+
+      - name: Run cross-platform smoke tests
+        run: python -m pytest tests/ -v
+
+      - name: Verify Mac platform detection (macOS only)
+        if: runner.os == 'macOS'
+        run: |
+          python -c "import sys; sys.path.insert(0,'.'); from mac_client import platform_mac as p; import json; print(json.dumps(p.describe(), indent=2))"
+
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff
+      - name: Ruff check
+        run: ruff check . || true   # non-blocking: report style issues without failing CI
